@@ -2,7 +2,7 @@
 
 > 技术栈：**Python + pytest + requests + Allure**
 > 被测对象：知识共享后台系统 21 个 HTTP 接口（Servlet + MySQL，Session-Cookie 鉴权）
-> 用例规模：10 个测试类 / 92 个用例函数（参数化展开后 96 条），覆盖全部 21 个接口的正反向场景
+> 用例规模：10 个测试类 / 91 个用例函数（参数化展开后 95 条），覆盖全部 21 个接口的正反向场景
 
 ---
 
@@ -61,7 +61,7 @@ pip install -r requirements.txt          # pytest / requests / allure-pytest
 └── logs/                       # 运行日志（自动生成）
 ```
 
-## 三、框架设计说明（面试可讲）
+## 三、框架设计说明
 
 ### 3.1 三层分离
 

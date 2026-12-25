@@ -1,0 +1,164 @@
+"所属模块","用例名称","前置条件","步骤","预期","关键词","优先级","用例类型","适用环节"
+"/用户注册(#360)","KSS-REG-001 合法数据注册成功","系统中不存在用户名 autotest001","1. Postman新建POST请求 /register（测试数据：username=autotest001&password=123456&confirmPassword=123456&email=autotest001@qq.com&phone=13800000001）
+2. 填写合法参数并发送，检查响应与数据库","1. {""flag"":""success"",""data"":""注册成功""}
+2. users表新增记录且role=0","POST /register","1","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-002 重复用户名注册被拦截","testuser1 已注册","1. 使用已存在用户名 testuser1 调用 /register（测试数据：username=testuser1&password=123456&confirmPassword=123456&email=new@qq.com&phone=13800000099），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名或邮箱或手机号已被注册""}，数据库不新增记录","POST /register","2","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-003 重复邮箱注册被拦截","邮箱 testuser1@qq.com 已被 testuser1 使用","1. 使用新用户名+已存在邮箱调用 /register（测试数据：username=newuser01&password=123456&confirmPassword=123456&email=testuser1@qq.com&phone=13800000098），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名或邮箱或手机号已被注册""}","POST /register","2","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-004 重复手机号注册被拦截","手机号 13800138001 已被 testuser1 使用","1. 使用新用户名+新邮箱+已存在手机号调用 /register（测试数据：username=newuser02&password=123456&confirmPassword=123456&email=new02@qq.com&phone=13800138001），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名或邮箱或手机号已被注册""}","POST /register","2","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-005 用户名为空注册失败","无","1. 不填username调用 /register（测试数据：username=&password=123456&confirmPassword=123456&email=a01@qq.com&phone=13800000097），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名不能为空""}","POST /register","1","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-006 用户名全空格注册失败(trim校验)","无","1. username传3个空格调用 /register（测试数据：username=%20%20%20&password=123456&confirmPassword=123456&email=a02@qq.com&phone=13800000096），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名不能为空""}","POST /register","3","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-007 密码长度5位(无效边界)注册失败","无","1. password传5位调用 /register（测试数据：username=newuser03&password=12345&confirmPassword=12345&email=a03@qq.com&phone=13800000095），发送并检查响应","1. {""flag"":""fail"",""data"":""密码长度不能少于6位""}","POST /register","1","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-008 密码边界值6位注册成功","系统中不存在用户名 newuser04","1. password传6位调用 /register（测试数据：username=newuser04&password=123456&confirmPassword=123456&email=a04@qq.com&phone=13800000094），发送并检查响应","1. {""flag"":""success"",""data"":""注册成功""}","POST /register","2","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-009 两次密码不一致注册失败","无","1. password与confirmPassword不一致调用 /register（测试数据：username=newuser05&password=123456&confirmPassword=654321&email=a05@qq.com&phone=13800000093），发送并检查响应","1. {""flag"":""fail"",""data"":""两次密码不一致""}","POST /register","1","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-010 邮箱格式非法仍注册成功(缺陷)","系统中不存在用户名 newuser06","1. email传非邮箱格式字符串调用 /register（测试数据：username=newuser06&password=123456&confirmPassword=123456&email=abcdefg&phone=13800000092），发送并检查响应","1. 预期：提示邮箱格式错误，注册失败","POST /register","2","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-011 手机号格式非法仍注册成功(缺陷)","系统中不存在用户名 newuser07","1. phone传非11位数字调用 /register（测试数据：username=newuser07&password=123456&confirmPassword=123456&email=a07@qq.com&phone=123），发送并检查响应","1. 预期：提示手机号格式错误，注册失败","POST /register","2","功能测试","功能测试环节"
+"/用户注册(#360)","KSS-REG-012 GET方式可提交注册(安全缺陷)","系统中不存在用户名 getreg001","1. 浏览器地址栏直接以GET方式访问/register并带全部参数（测试数据：GET /register?username=getreg001&password=123456&confirmPassword=123456&email=get001@qq.com&phone=13800000091），检查响应与数据库","1. 预期：注册等敏感写操作仅允许POST，GET应被拒绝","POST /register","3","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-001 用户名+正确密码登录成功","testuser1/123456 已注册","1. POST /login 传用户名密码（测试数据：username=testuser1&password=123456）
+2. 发送并检查响应及Set-Cookie(JSESSIONID)","1. {""flag"":""success"",""data"":{""id"":2,""username"":""testuser1"",""role"":0}}
+2. 响应携带JSESSIONID","POST /login","1","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-002 邮箱方式登录成功","testuser1 已注册且绑定邮箱 testuser1@qq.com","1. POST /login 传邮箱作为username（测试数据：username=testuser1@qq.com&password=123456），发送并检查响应","1. {""flag"":""success"",""data"":{""id"":2,""username"":""testuser1"",""role"":0}}","POST /login","2","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-003 手机号方式登录成功","testuser1 已注册且绑定手机号 13800138001","1. POST /login 传手机号作为username（测试数据：username=13800138001&password=123456），发送并检查响应","1. {""flag"":""success"",""data"":{""id"":2,""username"":""testuser1"",""role"":0}}","POST /login","2","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-004 不存在的用户名登录失败","系统中不存在用户名 nouser999","1. POST /login 传不存在的用户名（测试数据：username=nouser999&password=123456），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名或密码错误""}","POST /login","1","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-005 密码错误登录失败","testuser1 已注册，正确密码为123456","1. POST /login 传错误密码（测试数据：username=testuser1&password=111111），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名或密码错误""}","POST /login","1","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-006 用户名为空登录失败","无","1. POST /login 不传username（测试数据：username=&password=123456），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名/邮箱/手机号和密码不能为空""}","POST /login","2","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-007 密码为空登录失败","无","1. POST /login 不传password（测试数据：username=testuser1&password=），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名/邮箱/手机号和密码不能为空""}","POST /login","2","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-008 密码大小写敏感校验","testuser1 密码为纯数字123456","1. POST /login 传大小写变化后的密码（测试数据：username=testuser1&password=123456A），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名或密码错误""}(密码比对区分大小写)","POST /login","3","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-009 SQL注入探测登录","无","1. POST /login 传SQL注入 payload（测试数据：username=' or '1'='1&password=' or '1'='1），发送并检查响应","1. {""flag"":""fail"",""data"":""用户名或密码错误""}，不允许注入绕过登录","POST /login","3","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-010 GET方式提交登录(安全缺陷)","testuser1 已注册","1. 浏览器地址栏以GET方式访问/login并带账号密码（测试数据：GET /login?username=testuser1&password=123456），检查响应","1. 预期：登录等敏感操作仅允许POST，GET应被拒绝","POST /login","3","功能测试","功能测试环节"
+"/用户登录(#369)","KSS-LOGIN-011 管理员账号登录成功且role=1","admin/admin123 为系统管理员","1. POST /login 传admin账号密码（测试数据：username=admin&password=admin123），发送并检查响应","1. {""flag"":""success"",""data"":{""id"":1,""username"":""admin"",""role"":1}}","POST /login","1","功能测试","功能测试环节"
+"/退出登录(#370)","KSS-OUT-001 登录后退出登录成功","已使用testuser1登录并持有有效Session","1. GET /logout(携带登录Cookie)（测试数据：无）
+2. 发送并检查响应","1. {""flag"":""success"",""data"":""退出成功""}
+2. 服务端Session销毁","GET /logout","1","功能测试","功能测试环节"
+"/退出登录(#370)","KSS-OUT-002 未登录直接退出不报错","无有效登录Session","1. 新开无Cookie会话 GET /logout（测试数据：无），发送并检查响应","1. {""flag"":""success"",""data"":""退出成功""}(幂等，不报500)","GET /logout","2","功能测试","功能测试环节"
+"/退出登录(#370)","KSS-OUT-003 退出后访问需登录接口被拦截","已登录后已调用/logout","1. 退出登录（测试数据：无），使用原Cookie GET /knowledge?action=myKnowledge，检查响应","1. {""flag"":""fail"",""data"":""请先登录""}，证明Session已销毁","GET /logout","1","功能测试","功能测试环节"
+"/知识列表(#371)","KSS-LIST-001 未登录获取已审核知识列表成功","存在status=1的已审核知识","1. 无Cookie GET /knowledge?action=list（测试数据：无）
+2. 检查响应","1. {""flag"":""success"",""data"":[...]}
+2. data仅含status=1的知识","GET /knowledge?action=list","1","功能测试","功能测试环节"
+"/知识列表(#371)","KSS-LIST-002 列表按创建时间倒序排列","存在多条已审核知识且创建时间不同","1. GET /knowledge?action=list（测试数据：无），对比data数组相邻元素createTime","1. createTime按从新到旧排列","GET /knowledge?action=list","2","功能测试","功能测试环节"
+"/知识列表(#371)","KSS-LIST-003 列表字段完整性校验","存在已审核知识","1. GET /knowledge?action=list（测试数据：无），校验返回字段","1. 每条记录包含id/title/content/category/userId/status/viewCount/createTime/publisherName","GET /knowledge?action=list","2","功能测试","功能测试环节"
+"/知识列表(#371)","KSS-LIST-004 待审核与未通过知识不出现在列表","存在status=0和status=2的知识","1. GET /knowledge?action=list（测试数据：无），核对data中不含status=0/2的知识","1. 列表中仅status=1，待审核/未通过知识不可见","GET /knowledge?action=list","2","功能测试","功能测试环节"
+"/知识列表(#371)","KSS-LIST-005 列表无分页参数(优化建议)","知识数据量较大(如100条)","1. GET /knowledge?action=list（测试数据：无），观察返回数据量与响应时间","1. 预期：支持分页参数，避免单次全量返回","GET /knowledge?action=list","3","功能测试","功能测试环节"
+"/知识详情(#372)","KSS-DTL-001 按已审核知识id查询详情成功","存在已审核知识 id=1","1. GET /knowledge?action=detail&id=1（测试数据：id=1），检查响应","1. {""flag"":""success"",""data"":{...id=1的知识...}}，字段完整","GET /knowledge?action=detail","1","功能测试","功能测试环节"
+"/知识详情(#372)","KSS-DTL-002 查询详情后浏览量+1","存在已审核知识 id=1，记录当前viewCount=N","1. 查询detail&id=1记录viewCount（测试数据：id=1），再次查询，对比两次结果","1. 第二次返回的viewCount=第一次+1，浏览量正确累加","GET /knowledge?action=detail","2","功能测试","功能测试环节"
+"/知识详情(#372)","KSS-DTL-003 查询不存在的知识id","系统中不存在id=999999的知识","1. GET /knowledge?action=detail&id=999999（测试数据：id=999999），检查响应","1. {""flag"":""fail"",""data"":""知识不存在""}","GET /knowledge?action=detail","2","功能测试","功能测试环节"
+"/知识详情(#372)","KSS-DTL-004 不传id查询详情","无","1. GET /knowledge?action=detail(不带id)（测试数据：无），检查响应","1. {""flag"":""fail"",""data"":""知识ID不能为空""}","GET /knowledge?action=detail","2","功能测试","功能测试环节"
+"/知识详情(#372)","KSS-DTL-005 id传非数字导致HTTP500(缺陷)","无","1. GET /knowledge?action=detail&id=abc（测试数据：id=abc），检查响应与HTTP状态码","1. 预期：参数校验失败，返回 {'flag':'fail','data':'知识ID格式错误'} 且状态码200","GET /knowledge?action=detail","2","功能测试","功能测试环节"
+"/知识详情(#372)","KSS-DTL-006 可查看未审核知识的详情(信息泄露)","存在status=0待审核知识 id=11","1. 未登录 GET /knowledge?action=detail&id=11（测试数据：id=11），检查响应","1. 预期：未审核内容不应对外暴露，返回知识不存在","GET /knowledge?action=detail","3","功能测试","功能测试环节"
+"/发布知识(#373)","KSS-PUB-001 登录后发布知识成功且进入待审核","已登录testuser1","1. POST /knowledge?action=publish（测试数据：title=自动化测试知识A&content=这是内容描述&category=Java）
+2. 检查响应，查询myKnowledge确认状态","1. {""flag"":""success"",""data"":""发布成功，等待审核""}
+2. myKnowledge中该知识status=0","POST /knowledge?action=publish","1","功能测试","功能测试环节"
+"/发布知识(#373)","KSS-PUB-002 未登录发布知识被拦截","无登录Session","1. 无Cookie POST /knowledge?action=publish（测试数据：title=无登录发布&content=内容），检查响应","1. {""flag"":""fail"",""data"":""请先登录""}","POST /knowledge?action=publish","1","功能测试","功能测试环节"
+"/发布知识(#373)","KSS-PUB-003 标题为空发布失败","已登录testuser1","1. POST publish 不传title（测试数据：title=&content=内容），检查响应","1. {""flag"":""fail"",""data"":""标题不能为空""}","POST /knowledge?action=publish","1","功能测试","功能测试环节"
+"/发布知识(#373)","KSS-PUB-004 内容为空发布失败","已登录testuser1","1. POST publish 不传content（测试数据：title=标题&content=），检查响应","1. {""flag"":""fail"",""data"":""内容不能为空""}","POST /knowledge?action=publish","1","功能测试","功能测试环节"
+"/发布知识(#373)","KSS-PUB-005 标题全空格发布失败","已登录testuser1","1. POST publish title传3个空格（测试数据：title=%20%20%20&content=内容），检查响应","1. {""flag"":""fail"",""data"":""标题不能为空""}(trim校验生效)","POST /knowledge?action=publish","2","功能测试","功能测试环节"
+"/发布知识(#373)","KSS-PUB-006 新发布知识不出现在公开列表","已登录testuser1且已发布新知识","1. 发布新知识（测试数据：title=不应出现在列表的知识&content=内容），GET /knowledge?action=list，核对列表","1. 新知识(status=0)不出现在公开列表中","POST /knowledge?action=publish","2","功能测试","功能测试环节"
+"/我的发布(#374)","KSS-MYK-001 登录后查看我的发布成功","已登录testuser1且其名下有多状态知识","1. GET /knowledge?action=myKnowledge（测试数据：无）
+2. 检查响应","1. {""flag"":""success"",""data"":[...]}
+2. 仅返回testuser1自己的知识(含status=0/1/2)","GET /knowledge?action=myKnowledge","1","功能测试","功能测试环节"
+"/我的发布(#374)","KSS-MYK-002 未登录查看我的发布被拦截","无登录Session","1. 无Cookie GET myKnowledge（测试数据：无），检查响应","1. {""flag"":""fail"",""data"":""请先登录""}","GET /knowledge?action=myKnowledge","1","功能测试","功能测试环节"
+"/我的发布(#374)","KSS-MYK-003 我的发布不含他人知识","testuser1与testuser2各自发布过知识","1. testuser1登录查myKnowledge（测试数据：无），核对返回数据的userId均为本人","1. 返回数据的userId均等于testuser1的id","GET /knowledge?action=myKnowledge","2","功能测试","功能测试环节"
+"/删除自己的知识(#375)","KSS-DEL-001 删除自己发布的知识成功","已登录testuser1，其名下存在知识id=16","1. POST /knowledge?action=delete&id=16（测试数据：id=16）
+2. 检查响应，查myKnowledge核对","1. {""flag"":""success"",""data"":""删除成功""}
+2. myKnowledge中不再出现该知识","POST /knowledge?action=delete","1","功能测试","功能测试环节"
+"/删除自己的知识(#375)","KSS-DEL-002 未登录删除知识被拦截","无登录Session","1. 无Cookie POST delete&id=16（测试数据：id=16），检查响应","1. {""flag"":""fail"",""data"":""请先登录""}","POST /knowledge?action=delete","1","功能测试","功能测试环节"
+"/删除自己的知识(#375)","KSS-DEL-003 删除他人发布的知识被拒绝","已登录testuser1；id=2的知识属于testuser2","1. POST delete&id=2（测试数据：id=2）
+2. 检查响应，核对该知识仍存在","1. {""flag"":""fail"",""data"":""只能删除自己发布的知识""}
+2. 知识未被删除","POST /knowledge?action=delete","1","功能测试","功能测试环节"
+"/删除自己的知识(#375)","KSS-DEL-004 删除不存在的知识id","已登录testuser1；不存在id=999999","1. POST delete&id=999999（测试数据：id=999999），检查响应","1. {""flag"":""fail"",""data"":""只能删除自己发布的知识""}(归属校验兜底，不报500)","POST /knowledge?action=delete","2","功能测试","功能测试环节"
+"/删除自己的知识(#375)","KSS-DEL-005 不传id删除知识","已登录testuser1","1. POST delete 不带id（测试数据：无），检查响应","1. {""flag"":""fail"",""data"":""知识ID不能为空""}","POST /knowledge?action=delete","2","功能测试","功能测试环节"
+"/删除自己的知识(#375)","KSS-DEL-006 id非数字删除导致HTTP500(缺陷)","已登录testuser1","1. POST delete&id=abc（测试数据：id=abc），检查HTTP状态码","1. 预期：参数校验失败返回flag=fail且状态码200","POST /knowledge?action=delete","3","功能测试","功能测试环节"
+"/删除自己的知识(#375)","KSS-DEL-007 删除知识后其收藏记录级联清理","testuser2已收藏testuser1的知识id=16","1. testuser1删除知识id=16（测试数据：id=16）
+2. testuser2登录查myFavorites，核对","1. 知识删除成功
+2. testuser2的收藏列表中不再出现该知识，favorite表无残留记录","POST /knowledge?action=delete","2","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-FAV-001 登录后收藏已审核知识成功","已登录testuser2；id=1为已审核知识","1. POST favorite&favAction=add&knowledgeId=1（测试数据：favAction=add&knowledgeId=1）
+2. 检查响应，查myFavorites核对","1. {""flag"":""success"",""data"":""收藏成功""}
+2. myFavorites出现该知识","POST /knowledge?action=favorite&favAction=add","1","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-FAV-002 重复收藏同一知识被拦截","testuser2已收藏id=1","1. 再次POST favorite&favAction=add&knowledgeId=1（测试数据：favAction=add&knowledgeId=1）
+2. 检查响应","1. {""flag"":""fail"",""data"":""已经收藏过了""}
+2. favorite表不重复插入","POST /knowledge?action=favorite&favAction=add","1","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-FAV-003 未登录收藏被拦截","无登录Session","1. 无Cookie POST favorite add（测试数据：favAction=add&knowledgeId=1），检查响应","1. {""flag"":""fail"",""data"":""请先登录""}","POST /knowledge?action=favorite&favAction=add","1","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-FAV-004 不传knowledgeId收藏失败","已登录testuser2","1. POST favorite&favAction=add 不带knowledgeId（测试数据：favAction=add），检查响应","1. {""flag"":""fail"",""data"":""知识ID不能为空""}","POST /knowledge?action=favorite&favAction=add","2","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-FAV-005 收藏不存在的知识返回成功(缺陷)","已登录testuser2；不存在knowledgeId=999999","1. POST favorite&favAction=add&knowledgeId=999999（测试数据：favAction=add&knowledgeId=999999），检查响应与favorite表","1. 预期：提示知识不存在，收藏失败","POST /knowledge?action=favorite&favAction=add","2","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-FAV-006 favAction传非法值","已登录testuser2","1. POST favorite&favAction=like&knowledgeId=1（测试数据：favAction=like&knowledgeId=1），检查响应","1. {""flag"":""fail"",""data"":""参数类型错误""}","POST /knowledge?action=favorite&favAction=add","3","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-UNFAV-001 取消已收藏知识成功","testuser2已收藏id=1","1. POST favorite&favAction=remove&knowledgeId=1（测试数据：favAction=remove&knowledgeId=1）
+2. 检查响应，查myFavorites核对","1. {""flag"":""success"",""data"":""取消收藏成功""}
+2. myFavorites不再出现该知识","POST /knowledge?action=favorite&favAction=remove","1","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-UNFAV-002 取消未收藏的知识(幂等)","testuser2未收藏id=2","1. POST favorite&favAction=remove&knowledgeId=2（测试数据：favAction=remove&knowledgeId=2），检查响应","1. {""flag"":""success"",""data"":""取消收藏成功""}(幂等设计，备注留档)","POST /knowledge?action=favorite&favAction=remove","2","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-UNFAV-003 未登录取消收藏被拦截","无登录Session","1. 无Cookie POST favorite remove（测试数据：favAction=remove&knowledgeId=1），检查响应","1. {""flag"":""fail"",""data"":""请先登录""}","POST /knowledge?action=favorite&favAction=remove","2","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-MYFAV-001 登录后查看我的收藏成功","testuser2已收藏2条已审核知识","1. GET /knowledge?action=myFavorites（测试数据：无）
+2. 检查响应","1. {""flag"":""success"",""data"":[...]}
+2. 返回已收藏且status=1的知识列表","GET /knowledge?action=myFavorites","1","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-MYFAV-002 未登录查看我的收藏被拦截","无登录Session","1. 无Cookie GET myFavorites（测试数据：无），检查响应","1. {""flag"":""fail"",""data"":""请先登录""}","GET /knowledge?action=myFavorites","1","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-MYFAV-003 收藏的知识被拒后不显示在收藏列表","testuser2已收藏知识id=3；该知识后被管理员审核拒绝","1. 管理员拒绝知识id=3（测试数据：无），testuser2查myFavorites，核对","1. myFavorites中不出现status=2的知识(仅展示status=1)","GET /knowledge?action=myFavorites","2","功能测试","功能测试环节"
+"/知识收藏(#376)","KSS-MYFAV-004 我的收藏不含他人收藏记录","testuser1与testuser2各自收藏不同知识","1. testuser2查myFavorites（测试数据：无），与favorite表testuser1的记录核对","1. 返回结果仅含testuser2自己的收藏","GET /knowledge?action=myFavorites","2","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-INFO-001 登录后修改邮箱和手机号成功","已登录testuser1","1. POST updateInfo 传新邮箱新手机号（测试数据：action=updateInfo&email=newemail@qq.com&phone=13999999999）
+2. 检查响应，用新手机号重新登录验证","1. {""flag"":""success"",""data"":""修改成功""}
+2. 新手机号可登录","POST /user?action=updateInfo","1","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-INFO-002 未登录修改个人信息被拦截","无登录Session","1. 无Cookie POST updateInfo（测试数据：action=updateInfo&email=x@qq.com&phone=13999999999），检查响应","1. {""flag"":""fail"",""data"":""请先登录""}","POST /user?action=updateInfo","1","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-INFO-003 修改后原手机号无法登录","testuser1已把手机号改为13999999999","1. 用原手机号13800138001登录（测试数据：username=13800138001&password=123456），检查响应","1. {""flag"":""fail"",""data"":""用户名或密码错误""}(原手机号已解绑)","POST /user?action=updateInfo","2","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-INFO-004 邮箱格式非法仍修改成功(缺陷)","已登录testuser1","1. POST updateInfo 传非法邮箱格式（测试数据：action=updateInfo&email=not-an-email&phone=13999999999），检查响应","1. 预期：提示邮箱格式错误，修改失败","POST /user?action=updateInfo","2","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-INFO-005 邮箱与他人重复仅提示修改失败(缺陷)","已登录testuser1；testuser2邮箱为testuser2@qq.com","1. POST updateInfo 传他人邮箱（测试数据：action=updateInfo&email=testuser2@qq.com&phone=13999999999），检查响应","1. 预期：明确提示邮箱已被占用","POST /user?action=updateInfo","3","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-PWD-001 正确旧密码修改新密码成功(边界6位)","已登录testuser1，原密码123456","1. POST updatePassword（测试数据：action=updatePassword&oldPassword=123456&newPassword=654321）
+2. 检查响应，分别用旧/新密码登录验证","1. {""flag"":""success"",""data"":""修改成功""}
+2. 新密码可登录，旧密码失效","POST /user?action=updatePassword","1","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-PWD-002 旧密码错误修改失败","已登录testuser1","1. POST updatePassword 传错误旧密码（测试数据：action=updatePassword&oldPassword=000000&newPassword=654321），检查响应","1. {""flag"":""fail"",""data"":""原密码错误""}","POST /user?action=updatePassword","1","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-PWD-003 新密码5位(无效边界)修改失败","已登录testuser1","1. POST updatePassword 新密码5位（测试数据：action=updatePassword&oldPassword=123456&newPassword=12345），检查响应","1. {""flag"":""fail"",""data"":""新密码长度不能少于6位""}","POST /user?action=updatePassword","1","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-PWD-004 不传旧密码修改失败","已登录testuser1","1. POST updatePassword 不传oldPassword（测试数据：action=updatePassword&newPassword=654321），检查响应","1. {""flag"":""fail"",""data"":""原密码错误""}(不报500)","POST /user?action=updatePassword","3","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-PWD-005 未登录修改密码被拦截","无登录Session","1. 无Cookie POST updatePassword（测试数据：action=updatePassword&oldPassword=123456&newPassword=654321），检查响应","1. {""flag"":""fail"",""data"":""请先登录""}","POST /user?action=updatePassword","1","功能测试","功能测试环节"
+"/个人信息(#377)","KSS-PWD-006 修改密码后新密码立即生效","testuser1已将密码改为654321","1. 旧密码123456登录（测试数据：username=testuser1&password=654321），新密码654321登录，对比结果","1. 旧密码登录失败，新密码登录成功","POST /user?action=updatePassword","2","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-PEND-001 管理员查看待审核知识成功","已登录admin(role=1)；存在status=0知识","1. GET /knowledge?action=pending（测试数据：无）
+2. 检查响应","1. {""flag"":""success"",""data"":[...]}
+2. 仅含status=0的知识","GET /knowledge?action=pending","1","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-PEND-002 普通用户查看待审核无权限","已登录testuser1(role=0)","1. GET /knowledge?action=pending（测试数据：无），检查响应","1. {""flag"":""fail"",""data"":""无权限""}","GET /knowledge?action=pending","1","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-PEND-003 未登录查看待审核无权限","无登录Session","1. 无Cookie GET pending（测试数据：无），检查响应","1. {""flag"":""fail"",""data"":""无权限""}","GET /knowledge?action=pending","1","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-AUDIT-001 管理员审核通过待审核知识","已登录admin；存在待审核知识id=11","1. POST audit&id=11&auditAction=approve（测试数据：id=11&auditAction=approve）
+2. 检查响应，核对list可见","1. {""flag"":""success"",""data"":""审核通过""}
+2. 该知识出现在公开列表","POST /knowledge?action=audit&auditAction=approve","1","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-AUDIT-002 管理员审核拒绝待审核知识","已登录admin；存在待审核知识id=12","1. POST audit&id=12&auditAction=reject（测试数据：id=12&auditAction=reject）
+2. 检查响应，核对list不可见","1. {""flag"":""success"",""data"":""审核拒绝""}
+2. 该知识不出现在公开列表","POST /knowledge?action=audit&auditAction=reject","1","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-AUDIT-003 普通用户执行审核无权限","已登录testuser1(role=0)","1. POST audit&id=11&auditAction=approve（测试数据：id=11&auditAction=approve）
+2. 检查响应","1. {""flag"":""fail"",""data"":""无权限""}
+2. 知识状态不变","POST /knowledge?action=audit","1","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-AUDIT-004 审核不存在的知识id","已登录admin；不存在id=999999","1. POST audit&id=999999&auditAction=approve（测试数据：id=999999&auditAction=approve），检查响应","1. {""flag"":""fail"",""data"":""审核失败""}","POST /knowledge?action=audit","2","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-AUDIT-005 auditAction非法值被按拒绝处理(缺陷)","已登录admin；存在待审核知识id=13","1. POST audit&id=13&auditAction=approv(拼写错误)（测试数据：id=13&auditAction=approv），检查响应与知识状态","1. 预期：提示操作类型错误，状态不变","POST /knowledge?action=audit","2","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-AUDIT-006 已通过知识可被重复审核(缺陷)","已登录admin；id=1已审核通过","1. POST audit&id=1&auditAction=reject（测试数据：id=1&auditAction=reject），检查响应与知识状态","1. 预期：已终态的知识不允许再次审核","POST /knowledge?action=audit","3","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-ADEL-001 管理员删除知识成功且级联清收藏","已登录admin；testuser2已收藏知识id=4","1. POST adminDelete&id=4（测试数据：id=4）
+2. 检查响应
+3. testuser2查myFavorites核对","1. {""flag"":""success"",""data"":""删除成功""}
+2. 列表消失
+3. testuser2收藏中该知识同步消失","POST /knowledge?action=adminDelete","1","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-ADEL-002 普通用户调用管理员删除无权限","已登录testuser1(role=0)","1. POST adminDelete&id=4（测试数据：id=4）
+2. 检查响应","1. {""flag"":""fail"",""data"":""无权限""}
+2. 知识未被删除","POST /knowledge?action=adminDelete","1","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-ADEL-003 未登录调用管理员删除无权限","无登录Session","1. 无Cookie POST adminDelete（测试数据：id=4），检查响应","1. {""flag"":""fail"",""data"":""无权限""}","POST /knowledge?action=adminDelete","1","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-ADEL-004 删除不存在的知识id","已登录admin；不存在id=999999","1. POST adminDelete&id=999999（测试数据：id=999999），检查响应","1. {""flag"":""fail"",""data"":""删除失败""}","POST /knowledge?action=adminDelete","2","功能测试","功能测试环节"
+"/管理员-知识审核(#378)","KSS-ADEL-005 id非数字删除导致HTTP500(缺陷)","已登录admin","1. POST adminDelete&id=abc（测试数据：id=abc），检查HTTP状态码","1. 预期：参数校验失败返回flag=fail且状态码200","POST /knowledge?action=adminDelete","3","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUL-001 管理员查看所有用户成功","已登录admin","1. GET /admin/user（测试数据：无）
+2. 检查响应","1. {""flag"":""success"",""data"":[...]}
+2. 包含全部用户且不返回password字段","GET /admin/user","1","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUL-002 普通用户查看所有用户无权限","已登录testuser1(role=0)","1. GET /admin/user（测试数据：无），检查响应","1. {""flag"":""fail"",""data"":""无权限""}","GET /admin/user","1","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUL-003 未登录查看所有用户无权限","无登录Session","1. 无Cookie GET /admin/user（测试数据：无），检查响应","1. {""flag"":""fail"",""data"":""无权限""}","GET /admin/user","2","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUU-001 管理员修改用户信息成功","已登录admin；存在用户id=2(张三)","1. POST /admin/user?action=update（测试数据：action=update&id=2&username=张三新名字&email=newzhangsan@qq.com&phone=13900000000）
+2. 检查响应，GET /admin/user核对数据","1. {""flag"":""success"",""data"":""修改成功""}
+2. 用户列表数据已更新","POST /admin/user?action=update","1","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUU-002 修改用户不传id","已登录admin","1. POST /admin/user?action=update 不带id（测试数据：action=update&username=x&email=x@qq.com&phone=13900000000），检查响应","1. {""flag"":""fail"",""data"":""用户ID不能为空""}","POST /admin/user?action=update","1","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUU-003 修改不存在的用户id","已登录admin；不存在id=999999","1. POST /admin/user?action=update&id=999999（测试数据：action=update&id=999999&username=x），检查响应","1. {""flag"":""fail"",""data"":""修改失败""}","POST /admin/user?action=update","2","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUU-004 普通用户修改他人信息无权限","已登录testuser1(role=0)","1. POST /admin/user?action=update&id=2（测试数据：action=update&id=2&username=hack）
+2. 检查响应","1. {""flag"":""fail"",""data"":""无权限""}
+2. 数据未变更","POST /admin/user?action=update","1","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUU-005 用户名改为已存在的名称仅提示修改失败(缺陷)","已登录admin；id=2与id=3用户均存在","1. 把id=3的用户名改成id=2已存在的用户名（测试数据：action=update&id=3&username=张三新名字），检查响应","1. 预期：明确提示用户名已被占用","POST /admin/user?action=update","3","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUU-006 id非数字修改导致HTTP500(缺陷)","已登录admin","1. POST /admin/user?action=update&id=abc（测试数据：action=update&id=abc&username=x），检查HTTP状态码","1. 预期：参数校验失败返回flag=fail且状态码200","POST /admin/user?action=update","3","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUD-001 管理员删除普通用户成功且数据级联清理","已登录admin；存在用户id=5，其名下有知识与收藏","1. POST /admin/user?action=delete&id=5（测试数据：action=delete&id=5）
+2. 检查响应，核对users/knowledge/favorite表","1. {""flag"":""success"",""data"":""删除成功""}
+2. 该用户的知识与收藏全部级联删除","POST /admin/user?action=delete","1","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUD-002 管理员不能删除自己","已登录admin(id=1)","1. POST /admin/user?action=delete&id=1（测试数据：action=delete&id=1）
+2. 检查响应","1. {""flag"":""fail"",""data"":""不能删除自己""}
+2. admin账号仍可登录","POST /admin/user?action=delete","1","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUD-003 普通用户删除用户无权限","已登录testuser1(role=0)","1. POST /admin/user?action=delete&id=5（测试数据：action=delete&id=5），检查响应","1. {""flag"":""fail"",""data"":""无权限""}","POST /admin/user?action=delete","1","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUD-004 删除不存在的用户id","已登录admin；不存在id=999999","1. POST /admin/user?action=delete&id=999999（测试数据：action=delete&id=999999），检查响应","1. {""flag"":""fail"",""data"":""删除失败""}","POST /admin/user?action=delete","2","功能测试","功能测试环节"
+"/管理员-用户管理(#379)","KSS-AUD-005 id非数字删除用户导致HTTP500(缺陷)","已登录admin","1. POST /admin/user?action=delete&id=abc（测试数据：action=delete&id=abc），检查HTTP状态码","1. 预期：参数校验失败返回flag=fail且状态码200","POST /admin/user?action=delete","3","功能测试","功能测试环节"
+"/通用校验(#380)","KSS-GEN-001 knowledge接口传未知action","无","1. GET /knowledge?action=listABC（测试数据：action=listABC），检查响应","1. {""flag"":""fail"",""data"":""未知操作""}","GET/POST /knowledge","2","功能测试","功能测试环节"
+"/通用校验(#380)","KSS-GEN-002 user接口传未知action","已登录testuser1","1. POST /user?action=updateXXX（测试数据：action=updateXXX），检查响应","1. {""flag"":""fail"",""data"":""未知操作""}","POST /user","2","功能测试","功能测试环节"
+"/通用校验(#380)","KSS-GEN-003 admin/user接口传未知action","已登录admin","1. POST /admin/user?action=removeAll（测试数据：action=removeAll），检查响应","1. {""flag"":""fail"",""data"":""未知操作""}","POST /admin/user","3","功能测试","功能测试环节"
+"/通用校验(#380)","KSS-GEN-004 响应统一JSON结构与编码抽查","无","1. 抽查10个接口响应（测试数据：无），校验Content-Type与JSON结构","1. 响应均为合法JSON且含flag/data字段，中文不乱码","全部接口","3","功能测试","功能测试环节"
